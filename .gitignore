@@ -1,0 +1,9 @@
+work/
+.nextflow*
+results*/
+tests/data/
+__pycache__/
+.pytest_cache/
+archive/
+*.egg-info/
+work_slurm/

@@ -1,0 +1,85 @@
+#!/usr/bin/env nextflow
+/*
+ * larry-qc-nf: LARRY barcode QC and clone calling for 10x single-cell data
+ *   EXTRACT   per sample  FASTQ (all lanes) -> reads per (cell, barcode, UMI)
+ *   FILTER    per sample  read, Hamming, UMI and dominance filters -> barcodes per cell
+ *   CLONES    per group   cells with the same barcode set are one clone, across all samples of the group
+ *   ANNOTATE  per group   optional: clones added to the expression matrices (h5ad)
+ *   REPORT    per run     HTML report and summary table
+ */
+nextflow.enable.dsl = 2
+
+include { EXTRACT; FILTER; CLONES; ANNOTATE; REPORT } from './modules/local/larryqc'
+
+def blank(v) { v == null || v.toString().trim() == '' }
+
+def readSamplesheet(path) {
+    def rows = Channel.fromPath(path, checkIfExists: true).splitCsv(header: true, strip: true)
+    return rows.map { row ->
+        if (blank(row.sample) || blank(row.group)) error "Every row of ${path} needs 'sample' and 'group'"
+        if (!(row.sample ==~ /[A-Za-z0-9._-]+/)) error "Sample name '${row.sample}' may only contain letters, digits, '.', '_' and '-'"
+        def hasFastq = !blank(row.fastq_1) && !blank(row.fastq_2)
+        if (!hasFastq && blank(row.counts)) error "Sample ${row.sample}: give fastq_1 and fastq_2, or counts"
+        [
+            sample : row.sample,
+            group  : row.group,
+            prefix : blank(row.prefix) ? row.sample : row.prefix,
+            r1     : hasFastq ? file(row.fastq_1, checkIfExists: true) : null,
+            r2     : hasFastq ? file(row.fastq_2, checkIfExists: true) : null,
+            counts : blank(row.counts) ? null : file(row.counts, checkIfExists: true),
+            cells  : blank(row.cells) ? null : file(row.cells, checkIfExists: true),
+            gex    : blank(row.gex) ? null : file(row.gex, checkIfExists: true),
+        ]
+    }
+    // several rows of one sample are its lanes
+    .map { r -> [r.sample, r] }
+    .groupTuple()
+    .map { sample, rs ->
+        def first = rs[0]
+        ['group', 'prefix', 'cells', 'gex', 'counts'].each { k ->
+            if (rs.collect { it[k]?.toString() }.unique().size() > 1) error "Sample ${sample}: rows differ in '${k}'"
+        }
+        first + [r1: rs.collect { it.r1 }.findAll { it }, r2: rs.collect { it.r2 }.findAll { it }]
+    }
+}
+
+workflow {
+    if (!params.input) error "Give a samplesheet with --input (see README.md)"
+    def noCells = file("${projectDir}/assets/NO_CELLS", checkIfExists: true)
+
+    samples = readSamplesheet(params.input)
+
+    fromReads = samples.filter { it.counts == null }.map { s -> [s.sample, s.r1, s.r2] }
+    EXTRACT(fromReads)
+    counts = EXTRACT.out.counts.mix(samples.filter { it.counts != null }.map { s -> [s.sample, s.counts] })
+
+    FILTER(counts)
+
+    info = samples.map { s -> [s.sample, s] }
+    perGroup = FILTER.out.cells.join(info, failOnMismatch: true)
+        .map { sample, table, s -> [s.group, sample, s.prefix, table, s.cells ?: noCells] }
+        .groupTuple()
+        .map { group, names, prefixes, tables, cells ->
+            def z = [names, prefixes, tables, cells].transpose().sort { it[0] }
+            [group, z.collect { it[0] }, z.collect { it[1] }, z.collect { it[2] }, z.collect { it[3] }]
+        }
+    CLONES(perGroup)
+
+    if (!params.skip_annotate) {
+        gexGroups = samples.map { s -> [s.group, s] }.groupTuple()
+            .filter { group, ss -> ss.every { it.gex != null } }
+            .map { group, ss ->
+                ss = ss.sort { it.sample }
+                [group, ss.collect { it.sample }, ss.collect { it.prefix }, ss.collect { it.gex }]
+            }
+            .join(CLONES.out.cells)
+        ANNOTATE(gexGroups)
+    }
+
+    REPORT(
+        EXTRACT.out.stats.collect().ifEmpty([]),
+        FILTER.out.stats.collect(),
+        CLONES.out.cells.map { group, cells -> cells }.collect(),
+        EXTRACT.out.versions.first().ifEmpty([])
+    )
+}

@@ -1,0 +1,6 @@
+.git
+work
+results*
+tests/data
+archive
+.nextflow*

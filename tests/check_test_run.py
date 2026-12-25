@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Check that a pipeline run on simulated reads found the true clone of every cell."""
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+results, truth = Path(sys.argv[1]), pd.read_csv(sys.argv[2], sep="\t")
+called = pd.concat([pd.read_csv(p, sep="\t") for p in sorted((results / "clones").glob("*.cells.tsv"))])
+called = called.set_index(["sample", "cbc"])["barcodes"].to_dict()
+expected = truth.set_index(["sample", "cbc"])["barcodes"].to_dict()
+wrong = {k for k in expected.keys() | called.keys() if called.get(k) != expected.get(k)}
+for name in ["report/larry_qc_report.html", "report/larry_qc_summary.tsv"]:
+    assert (results / name).exists(), f"missing {name}"
+assert len(list((results / "annotated").glob("*.h5ad"))) == 2, "missing h5ad files"
+if wrong:
+    sys.exit(f"{len(wrong)} of {len(expected)} cells differ from the truth, e.g. {sorted(wrong)[:3]}")
+print(f"all {len(expected)} cells have their true clone")
