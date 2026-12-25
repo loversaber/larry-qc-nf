@@ -1,166 +1,288 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="660" viewBox="0 0 1300 660" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1120" viewBox="0 0 1000 1120" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
     </marker>
     <style>
-      .title { font-size: 22px; font-weight: 700; fill: #191919; }
-      .sub { font-size: 13px; fill: #666666; }
-      .band { fill: none; stroke: #c2c2c2; stroke-width: 1.2; stroke-dasharray: 5 4; }
-      .bandlabel { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #666666; }
-      .card { fill: #ffffff; stroke: #c2c2c2; stroke-width: 1; }
-      .shadow { fill: #ffffff; stroke: #dcdcdc; stroke-width: 1; }
-      .head { font-size: 15px; font-weight: 700; }
-      .tag { font-size: 11px; fill: #666666; }
-      .step { font-size: 12.5px; fill: #191919; }
-      .note { font-size: 12px; fill: #666666; }
-      .mono { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #191919; }
-      .out { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 11px; fill: #666666; }
-      .num { font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
-      .flow { stroke: #666666; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
-      .opt { stroke: #666666; stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; marker-end: url(#arrow); }
-      .pill { fill: #ffffff; stroke: #9c9c9c; stroke-width: 1; stroke-dasharray: 4 3; }
-      .input { fill: #f6f6f6; stroke: #c2c2c2; stroke-width: 1; }
+      .title { font-size: 28px; font-weight: 700; fill: #191919; }
+      .sub { font-size: 16px; fill: #666666; }
+      .rowlabel { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; fill: #666666; }
+      .band { fill: none; stroke: #c2c2c2; stroke-width: 1.2; stroke-dasharray: 6 5; }
+      .card { fill: #ffffff; stroke: #c2c2c2; stroke-width: 1.2; }
+      .shadow { fill: #ffffff; stroke: #dcdcdc; stroke-width: 1.2; }
+      .input { fill: #f6f6f6; stroke: #c2c2c2; stroke-width: 1.2; }
+      .head { font-size: 21px; font-weight: 700; }
+      .tag { font-size: 13px; fill: #666666; }
+      .step { font-size: 15px; fill: #191919; }
+      .stepb { font-size: 15px; font-weight: 700; fill: #191919; }
+      .note { font-size: 13px; fill: #666666; }
+      .small { font-size: 12px; fill: #666666; }
+      .inbar { font-size: 12px; fill: #ffffff; font-weight: 700; }
+      .mono { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 13px; fill: #191919; }
+      .out { font-family: 'Liberation Mono', 'DejaVu Sans Mono', monospace; font-size: 13px; fill: #666666; }
+      .num { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .flow { stroke: #666666; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .opt { stroke: #9c9c9c; stroke-width: 1.2; fill: none; stroke-dasharray: 4 3; }
+      .axis { stroke: #c2c2c2; stroke-width: 1; }
+      .cut { stroke: #191919; stroke-width: 1.4; stroke-dasharray: 4 3; }
     </style>
   </defs>
 
-  <rect width="1300" height="660" fill="#ffffff"/>
-  <text x="30" y="42" class="title">larry-qc-nf</text>
-  <text x="30" y="64" class="sub">LARRY barcode QC and clone calling for 10x single-cell data, from FASTQ files to a clone for each cell</text>
+  <rect width="1000" height="1120" fill="#ffffff"/>
+  <text x="30" y="46" class="title">larry-qc-nf</text>
+  <text x="30" y="72" class="sub">LARRY barcode QC and clone calling for 10x single-cell data</text>
 
-  <!-- optional inputs from the samplesheet -->
-  <rect x="540" y="84" width="200" height="44" rx="8" class="pill"/>
-  <text x="640" y="102" class="step" text-anchor="middle">counts.parquet (optional)</text>
-  <text x="640" y="119" class="note" text-anchor="middle">earlier run: skip extraction</text>
-  <rect x="822" y="84" width="200" height="44" rx="8" class="pill"/>
-  <text x="922" y="102" class="step" text-anchor="middle">cells (optional)</text>
-  <text x="922" y="119" class="note" text-anchor="middle">cells that passed GEX QC</text>
-  <rect x="1060" y="84" width="200" height="44" rx="8" class="pill"/>
-  <text x="1160" y="102" class="step" text-anchor="middle">gex (optional)</text>
-  <text x="1160" y="119" class="note" text-anchor="middle">filtered expression matrices</text>
-  <path d="M640,128 L640,172" class="opt"/>
-  <path d="M922,128 L922,172" class="opt"/>
-  <path d="M1160,128 L1160,172" class="opt"/>
-
-  <!-- scope bands -->
-  <rect x="252" y="140" width="516" height="352" rx="12" class="band"/>
-  <text x="268" y="160" class="bandlabel">PER SAMPLE · IN PARALLEL</text>
-  <rect x="792" y="140" width="486" height="352" rx="12" class="band"/>
-  <text x="808" y="160" class="bandlabel">PER GROUP</text>
-  <text x="936" y="160" class="note">samples of a group, e.g. donor × tissue</text>
+  <!-- ===================== ROW 1: per sample ===================== -->
+  <rect x="16" y="92" width="968" height="476" rx="14" class="band"/>
+  <text x="34" y="116" class="rowlabel">1 · PER SAMPLE, IN PARALLEL</text>
 
   <!-- inputs -->
-  <rect x="30" y="176" width="196" height="92" rx="8" class="input"/>
-  <text x="44" y="200" class="head" fill="#191919">samplesheet.csv</text>
-  <text x="44" y="221" class="note">one row per lane:</text>
-  <text x="44" y="238" class="mono">sample, group,</text>
-  <text x="44" y="254" class="mono">fastq_1, fastq_2, …</text>
-  <rect x="30" y="290" width="196" height="92" rx="8" class="input"/>
-  <text x="44" y="314" class="head" fill="#191919">FASTQ, all lanes</text>
-  <text x="44" y="335" class="note">R1: cell barcode (16)</text>
-  <text x="70" y="351" class="note">+ UMI (12)</text>
-  <text x="44" y="367" class="note">R2: LARRY barcode</text>
-  <path d="M226,336 L266,336" class="flow"/>
+  <rect x="34" y="132" width="222" height="418" rx="10" class="input"/>
+  <text x="50" y="162" class="head" fill="#191919">Inputs</text>
+  <text x="50" y="194" class="stepb">samplesheet.csv</text>
+  <text x="50" y="214" class="note">one row per lane</text>
+  <rect x="50" y="224" width="190" height="64" rx="4" fill="#ffffff" stroke="#dcdcdc"/>
+  <text x="58" y="242" class="mono">sample,group,</text>
+  <text x="58" y="260" class="mono">fastq_1,fastq_2,</text>
+  <text x="58" y="278" class="mono">cells,gex,prefix</text>
+  <text x="50" y="320" class="stepb">FASTQ, all lanes</text>
+  <text x="50" y="340" class="note">R1 and R2 of the LARRY</text>
+  <text x="50" y="357" class="note">library</text>
+  <text x="50" y="398" class="stepb">Optional</text>
+  <rect x="50" y="408" width="190" height="124" rx="6" fill="none" stroke="#9c9c9c" stroke-dasharray="4 3"/>
+  <text x="62" y="432" class="step">cells</text>
+  <text x="62" y="450" class="small">passed expression QC</text>
+  <text x="62" y="476" class="step">gex</text>
+  <text x="62" y="494" class="small">filtered matrices → h5ad</text>
+  <text x="62" y="518" class="step">counts.parquet</text>
+  <text x="140" y="518" class="small"></text>
+  <path d="M256,340 L280,340" class="flow"/>
 
-  <!-- EXTRACT, stacked to show several samples -->
-  <rect x="282" y="186" width="225" height="290" rx="10" class="shadow"/>
-  <rect x="276" y="180" width="225" height="290" rx="10" class="shadow"/>
-  <rect x="270" y="174" width="225" height="290" rx="10" class="card"/>
-  <path d="M270,184 a10,10 0 0 1 10,-10 h205 a10,10 0 0 1 10,10 v26 h-225 z" fill="#cce3fd"/>
-  <text x="284" y="198" class="head" fill="#0e3d7e">EXTRACT</text>
-  <text x="483" y="198" class="tag" text-anchor="end">cutadapt</text>
-  <circle cx="290" cy="236" r="9" fill="#257de0"/><text x="290" y="240" class="num">1</text>
-  <text x="306" y="240" class="step">barcode between the</text>
-  <text x="306" y="257" class="step">two flanks of the vector</text>
-  <circle cx="290" cy="286" r="9" fill="#257de0"/><text x="290" y="290" class="num">2</text>
-  <text x="306" y="290" class="step">40-nt barcode fits the</text>
-  <text x="306" y="307" class="step">pattern of fixed bases</text>
-  <text x="306" y="324" class="mono">NNNNTGNNNNCA…AGNNNN</text>
-  <circle cx="290" cy="353" r="9" fill="#257de0"/><text x="290" y="357" class="num">3</text>
-  <text x="306" y="357" class="step">count reads per</text>
-  <text x="306" y="374" class="step">(cell, barcode, UMI)</text>
-  <line x1="284" y1="402" x2="481" y2="402" stroke="#e7e7e7"/>
-  <text x="284" y="424" class="out">counts.parquet</text>
-  <text x="284" y="442" class="out">extract.json</text>
+  <!-- EXTRACT -->
+  <rect x="298" y="144" width="300" height="410" rx="10" class="shadow"/>
+  <rect x="292" y="138" width="300" height="410" rx="10" class="shadow"/>
+  <rect x="286" y="132" width="300" height="410" rx="10" class="card"/>
+  <path d="M286,142 a10,10 0 0 1 10,-10 h280 a10,10 0 0 1 10,10 v32 h-300 z" fill="#cce3fd"/>
+  <text x="302" y="162" class="head" fill="#0e3d7e">EXTRACT</text>
+  <text x="570" y="162" class="tag" text-anchor="end">cutadapt</text>
 
-  <path d="M495,300 L518,300" class="flow"/>
+  <circle cx="310" cy="200" r="11" fill="#257de0"/><text x="310" y="205" class="num">1</text>
+  <text x="330" y="205" class="step">Read 2: barcode between</text>
+  <text x="330" y="224" class="step">the two vector flanks</text>
+  <!-- read 2 picture -->
+  <rect x="306" y="238" width="44" height="22" rx="3" fill="#c2c2c2"/>
+  <g>
+    <rect x="352" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="370" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="379" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="397" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="406" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="424" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="433" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="451" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="460" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="478" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="487" y="238" width="18" height="22" fill="#9dc8f7"/><rect x="505" y="238" width="9" height="22" fill="#1757ac"/>
+    <rect x="514" y="238" width="18" height="22" fill="#9dc8f7"/>
+  </g>
+  <rect x="534" y="238" width="44" height="22" rx="3" fill="#c2c2c2"/>
+  <text x="328" y="276" class="small" text-anchor="middle">flank</text>
+  <text x="443" y="276" class="small" text-anchor="middle">40-nt barcode</text>
+  <text x="556" y="276" class="small" text-anchor="middle">flank</text>
+
+  <circle cx="310" cy="310" r="11" fill="#257de0"/><text x="310" y="315" class="num">2</text>
+  <text x="330" y="315" class="step">Fixed bases (dark) must fit</text>
+  <text x="330" y="336" class="mono">NNNNTGNNNNCA…NNNNAGNNNN</text>
+
+  <circle cx="310" cy="372" r="11" fill="#257de0"/><text x="310" y="377" class="num">3</text>
+  <text x="330" y="377" class="step">Read 1: cell barcode + UMI</text>
+  <rect x="330" y="388" width="150" height="24" rx="3" fill="#2370cd"/>
+  <text x="405" y="405" class="inbar" text-anchor="middle">cell barcode 16</text>
+  <rect x="482" y="388" width="96" height="24" rx="3" fill="#6aabf1"/>
+  <text x="530" y="405" class="inbar" text-anchor="middle">UMI 12</text>
+
+  <circle cx="310" cy="446" r="11" fill="#257de0"/><text x="310" y="451" class="num">4</text>
+  <text x="330" y="451" class="step">Count reads per</text>
+  <text x="330" y="470" class="step">(cell, barcode, UMI)</text>
+  <line x1="302" y1="490" x2="570" y2="490" stroke="#e7e7e7"/>
+  <text x="302" y="514" class="out">counts.parquet</text>
+  <text x="302" y="532" class="out">extract.json</text>
+
+  <path d="M586,340 L610,340" class="flow"/>
 
   <!-- FILTER -->
-  <rect x="537" y="186" width="225" height="290" rx="10" class="shadow"/>
-  <rect x="531" y="180" width="225" height="290" rx="10" class="shadow"/>
-  <rect x="525" y="174" width="225" height="290" rx="10" class="card"/>
-  <path d="M525,184 a10,10 0 0 1 10,-10 h205 a10,10 0 0 1 10,10 v26 h-225 z" fill="#cce3fd"/>
-  <text x="539" y="198" class="head" fill="#0e3d7e">FILTER</text>
-  <text x="738" y="198" class="tag" text-anchor="end">default cutoffs</text>
-  <circle cx="545" cy="236" r="9" fill="#257de0"/><text x="545" y="240" class="num">1</text>
-  <text x="561" y="240" class="step">≥ 8 reads per (cell, barcode)</text>
-  <circle cx="545" cy="270" r="9" fill="#257de0"/><text x="545" y="274" class="num">2</text>
-  <text x="561" y="274" class="step">remove a barcode if one with</text>
-  <text x="561" y="291" class="step">more reads is &lt; 3 bases away</text>
-  <circle cx="545" cy="320" r="9" fill="#257de0"/><text x="545" y="324" class="num">3</text>
-  <text x="561" y="324" class="step">≥ 3 UMIs per (cell, barcode)</text>
-  <circle cx="545" cy="354" r="9" fill="#257de0"/><text x="545" y="358" class="num">4</text>
-  <text x="561" y="358" class="step">in each cell, keep barcodes with</text>
-  <text x="561" y="375" class="step">≥ 0.1 × UMIs of the top one</text>
-  <line x1="539" y1="402" x2="736" y2="402" stroke="#e7e7e7"/>
-  <text x="539" y="424" class="out">barcodes_per_cell.tsv</text>
-  <text x="539" y="442" class="out">umis.tsv.gz, filter.json</text>
+  <rect x="630" y="144" width="340" height="410" rx="10" class="shadow"/>
+  <rect x="624" y="138" width="340" height="410" rx="10" class="shadow"/>
+  <rect x="618" y="132" width="340" height="410" rx="10" class="card"/>
+  <path d="M618,142 a10,10 0 0 1 10,-10 h320 a10,10 0 0 1 10,10 v32 h-340 z" fill="#cce3fd"/>
+  <text x="634" y="162" class="head" fill="#0e3d7e">FILTER</text>
+  <text x="942" y="162" class="tag" text-anchor="end">default cutoffs</text>
 
-  <path d="M750,300 L805,300" class="flow"/>
-  <text x="778" y="290" class="note" text-anchor="middle">join</text>
+  <!-- panel 1: reads -->
+  <circle cx="642" cy="200" r="11" fill="#257de0"/><text x="642" y="205" class="num">1</text>
+  <text x="660" y="205" class="stepb">≥ 8 reads</text>
+  <text x="634" y="226" class="small">per (cell, barcode)</text>
+  <line x1="640" y1="306" x2="776" y2="306" class="axis"/>
+  <rect x="644" y="246" width="12" height="60" fill="#c2c2c2"/>
+  <rect x="660" y="270" width="12" height="36" fill="#c2c2c2"/>
+  <rect x="676" y="288" width="12" height="18" fill="#c2c2c2"/>
+  <rect x="700" y="296" width="12" height="10" fill="#257de0"/>
+  <rect x="716" y="276" width="12" height="30" fill="#257de0"/>
+  <rect x="732" y="262" width="12" height="44" fill="#257de0"/>
+  <rect x="748" y="280" width="12" height="26" fill="#257de0"/>
+  <line x1="694" y1="240" x2="694" y2="310" class="cut"/>
+  <text x="708" y="324" class="small" text-anchor="middle">reads</text>
+
+  <!-- panel 2: Hamming -->
+  <circle cx="802" cy="200" r="11" fill="#257de0"/><text x="802" y="205" class="num">2</text>
+  <text x="820" y="205" class="stepb">Hamming &lt; 3</text>
+  <text x="794" y="226" class="small">keep the barcode with</text>
+  <text x="794" y="242" class="small">more reads</text>
+  <line x1="880" y1="282" x2="840" y2="262" stroke="#9c9c9c" stroke-width="1.4"/>
+  <line x1="880" y1="282" x2="842" y2="304" stroke="#9c9c9c" stroke-width="1.4"/>
+  <line x1="880" y1="282" x2="926" y2="300" stroke="#9c9c9c" stroke-width="1.4"/>
+  <circle cx="880" cy="282" r="18" fill="#257de0"/>
+  <circle cx="840" cy="262" r="7" fill="#c2c2c2"/>
+  <circle cx="842" cy="304" r="6" fill="#c2c2c2"/>
+  <circle cx="926" cy="300" r="8" fill="#c2c2c2"/>
+  <text x="880" y="324" class="small" text-anchor="middle">1–2 mismatches</text>
+
+  <!-- panel 3: UMIs -->
+  <circle cx="642" cy="358" r="11" fill="#257de0"/><text x="642" y="363" class="num">3</text>
+  <text x="660" y="363" class="stepb">≥ 3 UMIs</text>
+  <text x="634" y="384" class="small">per (cell, barcode)</text>
+  <line x1="640" y1="466" x2="776" y2="466" class="axis"/>
+  <rect x="646" y="402" width="16" height="64" fill="#257de0"/>
+  <rect x="668" y="420" width="16" height="46" fill="#257de0"/>
+  <rect x="690" y="446" width="16" height="20" fill="#c2c2c2"/>
+  <rect x="712" y="430" width="16" height="36" fill="#257de0"/>
+  <rect x="734" y="454" width="16" height="12" fill="#c2c2c2"/>
+  <rect x="756" y="440" width="16" height="26" fill="#257de0"/>
+  <line x1="640" y1="442" x2="778" y2="442" class="cut"/>
+  <text x="708" y="484" class="small" text-anchor="middle">(cell, barcode) pairs</text>
+
+  <!-- panel 4: dominance -->
+  <circle cx="802" cy="358" r="11" fill="#257de0"/><text x="802" y="363" class="num">4</text>
+  <text x="820" y="363" class="stepb">Dominance</text>
+  <text x="794" y="384" class="small">in a cell, drop barcodes</text>
+  <text x="794" y="400" class="small">with &lt; 0.1 × top UMIs</text>
+  <line x1="800" y1="466" x2="944" y2="466" class="axis"/>
+  <rect x="808" y="414" width="22" height="52" fill="#257de0"/>
+  <rect x="834" y="434" width="22" height="32" fill="#257de0"/>
+  <rect x="860" y="460" width="22" height="6" fill="#c2c2c2"/>
+  <line x1="802" y1="461" x2="888" y2="461" class="cut"/>
+  <text x="845" y="484" class="small" text-anchor="middle">one cell</text>
+  <text x="900" y="436" class="small">2 barcodes</text>
+  <text x="900" y="452" class="small">kept</text>
+
+  <line x1="634" y1="500" x2="942" y2="500" stroke="#e7e7e7"/>
+  <text x="634" y="524" class="out">barcodes_per_cell.tsv, filter.json</text>
+
+  <!-- connector to row 2 -->
+  <path d="M788,554 L788,586 L240,586 L240,640" class="flow"/>
+  <text x="520" y="578" class="note" text-anchor="middle">samples of each group joined</text>
+
+  <!-- ===================== ROW 2: per group and run ===================== -->
+  <rect x="16" y="604" width="968" height="476" rx="14" class="band"/>
+  <text x="34" y="628" class="rowlabel">2 · PER GROUP (E.G. DONOR × TISSUE), THEN THE WHOLE RUN</text>
 
   <!-- CLONES -->
-  <rect x="822" y="186" width="210" height="290" rx="10" class="shadow"/>
-  <rect x="816" y="180" width="210" height="290" rx="10" class="shadow"/>
-  <rect x="810" y="174" width="210" height="290" rx="10" class="card"/>
-  <path d="M810,184 a10,10 0 0 1 10,-10 h190 a10,10 0 0 1 10,10 v26 h-210 z" fill="#ccf1e8"/>
-  <text x="824" y="198" class="head" fill="#00513f">CLONES</text>
-  <text x="1006" y="198" class="tag" text-anchor="end">all samples</text>
-  <circle cx="830" cy="236" r="9" fill="#00936f"/><text x="830" y="240" class="num">1</text>
-  <text x="846" y="240" class="step">keep cells that</text>
-  <text x="846" y="257" class="step">passed GEX QC</text>
-  <circle cx="830" cy="286" r="9" fill="#00936f"/><text x="830" y="290" class="num">2</text>
-  <text x="846" y="290" class="step">same set of barcodes</text>
-  <text x="846" y="307" class="step">= same clone</text>
-  <circle cx="830" cy="336" r="9" fill="#00936f"/><text x="830" y="340" class="num">3</text>
-  <text x="846" y="340" class="step">Clone_1, Clone_2, …:</text>
-  <text x="846" y="357" class="step">one ID across all</text>
-  <text x="846" y="374" class="step">time points</text>
-  <line x1="824" y1="402" x2="1006" y2="402" stroke="#e7e7e7"/>
-  <text x="824" y="424" class="out">cells.tsv</text>
-  <text x="824" y="442" class="out">clone_matrix.tsv</text>
+  <rect x="34" y="644" width="430" height="418" rx="10" class="card"/>
+  <path d="M34,654 a10,10 0 0 1 10,-10 h410 a10,10 0 0 1 10,10 v32 h-430 z" fill="#ccf1e8"/>
+  <text x="50" y="674" class="head" fill="#00513f">CLONES</text>
+  <text x="448" y="674" class="tag" text-anchor="end">all samples of a group</text>
 
-  <path d="M1020,300 L1053,300" class="flow"/>
+  <circle cx="58" cy="712" r="11" fill="#00936f"/><text x="58" y="717" class="num">1</text>
+  <text x="78" y="717" class="step">keep cells that passed expression QC</text>
+  <circle cx="58" cy="744" r="11" fill="#00936f"/><text x="58" y="749" class="num">2</text>
+  <text x="78" y="749" class="step">same set of barcodes = same clone</text>
+  <circle cx="58" cy="776" r="11" fill="#00936f"/><text x="58" y="781" class="num">3</text>
+  <text x="78" y="781" class="step">Clone_1, Clone_2, …: one ID at all time points</text>
+
+  <!-- three samples of cells -->
+  <text x="88" y="818" class="small" text-anchor="middle">D3</text>
+  <text x="158" y="818" class="small" text-anchor="middle">D10</text>
+  <text x="228" y="818" class="small" text-anchor="middle">D17</text>
+  <rect x="58" y="826" width="60" height="120" rx="8" fill="#f6f6f6"/>
+  <rect x="128" y="826" width="60" height="120" rx="8" fill="#f6f6f6"/>
+  <rect x="198" y="826" width="60" height="120" rx="8" fill="#f6f6f6"/>
+  <g stroke="#ffffff" stroke-width="1.5">
+    <circle cx="76" cy="848" r="8" fill="#257de0"/><circle cx="100" cy="852" r="8" fill="#257de0"/>
+    <circle cx="80" cy="878" r="8" fill="#f47230"/><circle cx="102" cy="900" r="8" fill="#00b894"/>
+    <circle cx="78" cy="922" r="8" fill="#ffffff" stroke="#c2c2c2"/>
+    <circle cx="146" cy="846" r="8" fill="#257de0"/><circle cx="170" cy="858" r="8" fill="#257de0"/>
+    <circle cx="148" cy="872" r="8" fill="#257de0"/><circle cx="168" cy="890" r="8" fill="#f47230"/>
+    <circle cx="150" cy="918" r="8" fill="#f47230"/>
+    <circle cx="216" cy="848" r="8" fill="#257de0"/><circle cx="240" cy="866" r="8" fill="#00b894"/>
+    <circle cx="218" cy="888" r="8" fill="#00b894"/><circle cx="240" cy="912" r="8" fill="#00b894"/>
+    <circle cx="216" cy="928" r="8" fill="#ffffff" stroke="#c2c2c2"/>
+  </g>
+  <path d="M266,886 L292,886" class="flow"/>
+  <!-- clone table -->
+  <g font-size="13">
+    <text x="306" y="840" class="small">clone</text>
+    <text x="370" y="840" class="small" text-anchor="middle">D3</text>
+    <text x="404" y="840" class="small" text-anchor="middle">D10</text>
+    <text x="440" y="840" class="small" text-anchor="middle">D17</text>
+    <circle cx="310" cy="864" r="6" fill="#257de0"/><text x="322" y="869" class="mono">C_1</text>
+    <text x="370" y="869" class="mono" text-anchor="middle">2</text><text x="404" y="869" class="mono" text-anchor="middle">3</text><text x="440" y="869" class="mono" text-anchor="middle">1</text>
+    <circle cx="310" cy="894" r="6" fill="#f47230"/><text x="322" y="899" class="mono">C_2</text>
+    <text x="370" y="899" class="mono" text-anchor="middle">1</text><text x="404" y="899" class="mono" text-anchor="middle">2</text><text x="440" y="899" class="mono" text-anchor="middle">0</text>
+    <circle cx="310" cy="924" r="6" fill="#00b894"/><text x="322" y="929" class="mono">C_3</text>
+    <text x="370" y="929" class="mono" text-anchor="middle">1</text><text x="404" y="929" class="mono" text-anchor="middle">0</text><text x="440" y="929" class="mono" text-anchor="middle">3</text>
+  </g>
+  <circle cx="66" cy="972" r="7" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.5"/>
+  <text x="80" y="977" class="small">no barcode, or did not pass expression QC</text>
+  <line x1="50" y1="1000" x2="448" y2="1000" stroke="#e7e7e7"/>
+  <text x="50" y="1024" class="out">cells.tsv, clone_matrix.tsv,</text>
+  <text x="50" y="1042" class="out">clone_sizes.tsv</text>
+
+  <path d="M464,800 L490,800" class="flow"/>
 
   <!-- ANNOTATE -->
-  <rect x="1060" y="174" width="200" height="290" rx="10" class="card"/>
-  <path d="M1060,184 a10,10 0 0 1 10,-10 h180 a10,10 0 0 1 10,10 v26 h-200 z" fill="#ccf1e8"/>
-  <text x="1074" y="198" class="head" fill="#00513f">ANNOTATE</text>
-  <text x="1246" y="198" class="tag" text-anchor="end">optional</text>
-  <circle cx="1080" cy="236" r="9" fill="#00936f"/><text x="1080" y="240" class="num">1</text>
-  <text x="1096" y="240" class="step">clone, barcodes and</text>
-  <text x="1096" y="257" class="step">UMIs added to each cell</text>
-  <circle cx="1080" cy="286" r="9" fill="#00936f"/><text x="1080" y="290" class="num">2</text>
-  <text x="1096" y="290" class="step">one AnnData</text>
-  <text x="1096" y="307" class="step">for each group</text>
-  <line x1="1074" y1="402" x2="1246" y2="402" stroke="#e7e7e7"/>
-  <text x="1074" y="424" class="out">&lt;group&gt;.h5ad</text>
+  <rect x="496" y="644" width="214" height="418" rx="10" class="card"/>
+  <path d="M496,654 a10,10 0 0 1 10,-10 h194 a10,10 0 0 1 10,10 v32 h-214 z" fill="#ccf1e8"/>
+  <text x="512" y="674" class="head" fill="#00513f">ANNOTATE</text>
+  <text x="694" y="674" class="tag" text-anchor="end">optional</text>
+  <text x="512" y="714" class="step">clone, barcodes and</text>
+  <text x="512" y="734" class="step">UMIs added to each</text>
+  <text x="512" y="754" class="step">cell of the expression</text>
+  <text x="512" y="774" class="step">data</text>
+  <g stroke="#ffffff" stroke-width="1">
+    <circle cx="540" cy="840" r="6" fill="#257de0"/><circle cx="556" cy="832" r="6" fill="#257de0"/><circle cx="552" cy="852" r="6" fill="#257de0"/>
+    <circle cx="570" cy="846" r="6" fill="#257de0"/><circle cx="534" cy="858" r="6" fill="#e7e7e7"/>
+    <circle cx="610" cy="830" r="6" fill="#e7e7e7"/><circle cx="628" cy="842" r="6" fill="#f47230"/><circle cx="614" cy="852" r="6" fill="#f47230"/>
+    <circle cx="640" cy="826" r="6" fill="#e7e7e7"/><circle cx="632" cy="862" r="6" fill="#f47230"/>
+    <circle cx="566" cy="906" r="6" fill="#00b894"/><circle cx="584" cy="896" r="6" fill="#00b894"/><circle cx="590" cy="916" r="6" fill="#00b894"/>
+    <circle cx="606" cy="904" r="6" fill="#e7e7e7"/><circle cx="572" cy="926" r="6" fill="#00b894"/><circle cx="624" cy="920" r="6" fill="#e7e7e7"/>
+  </g>
+  <text x="603" y="956" class="small" text-anchor="middle">cells coloured by clone</text>
+  <line x1="512" y1="1000" x2="694" y2="1000" stroke="#e7e7e7"/>
+  <text x="512" y="1024" class="out">&lt;group&gt;.h5ad</text>
+
+  <path d="M710,800 L736,800" class="flow"/>
 
   <!-- REPORT -->
-  <path d="M382,476 L382,532" class="flow"/>
-  <path d="M637,476 L637,532" class="flow"/>
-  <path d="M915,476 L915,532" class="flow"/>
-  <rect x="270" y="538" width="990" height="84" rx="10" class="card"/>
-  <rect x="270" y="538" width="150" height="84" rx="10" fill="#e7e7e7"/>
-  <rect x="400" y="538" width="20" height="84" fill="#e7e7e7"/>
-  <text x="290" y="574" class="head" fill="#191919">REPORT</text>
-  <text x="290" y="594" class="tag">whole run</text>
-  <text x="440" y="566" class="step">Read status · reads and UMIs per (cell, barcode) with the cutoffs · barcodes per cell ·</text>
-  <text x="440" y="585" class="step">clone sizes · clones shared between samples · software versions</text>
-  <text x="440" y="608" class="out">larry_qc_report.html, larry_qc_summary.tsv</text>
+  <rect x="742" y="644" width="226" height="418" rx="10" class="card"/>
+  <path d="M742,654 a10,10 0 0 1 10,-10 h206 a10,10 0 0 1 10,10 v32 h-226 z" fill="#e7e7e7"/>
+  <text x="758" y="674" class="head" fill="#191919">REPORT</text>
+  <text x="952" y="674" class="tag" text-anchor="end">whole run</text>
+  <text x="758" y="714" class="step">all samples and</text>
+  <text x="758" y="734" class="step">groups in one page</text>
+  <!-- mini report page -->
+  <rect x="770" y="752" width="170" height="210" rx="6" fill="#ffffff" stroke="#c2c2c2"/>
+  <rect x="784" y="766" width="90" height="8" rx="2" fill="#666666"/>
+  <rect x="784" y="786" width="96" height="10" fill="#257de0"/><rect x="882" y="786" width="20" height="10" fill="#f47230"/><rect x="904" y="786" width="22" height="10" fill="#f2a600"/>
+  <rect x="784" y="800" width="104" height="10" fill="#257de0"/><rect x="890" y="800" width="14" height="10" fill="#f47230"/><rect x="906" y="800" width="20" height="10" fill="#f2a600"/>
+  <rect x="784" y="814" width="90" height="10" fill="#257de0"/><rect x="876" y="814" width="28" height="10" fill="#f47230"/><rect x="906" y="814" width="20" height="10" fill="#f2a600"/>
+  <line x1="784" y1="884" x2="926" y2="884" class="axis"/>
+  <rect x="788" y="846" width="12" height="38" fill="#c2c2c2"/><rect x="802" y="862" width="12" height="22" fill="#c2c2c2"/>
+  <rect x="822" y="872" width="12" height="12" fill="#257de0"/><rect x="836" y="852" width="12" height="32" fill="#257de0"/><rect x="850" y="860" width="12" height="24" fill="#257de0"/>
+  <line x1="818" y1="840" x2="818" y2="888" class="cut"/>
+  <g fill="#257de0"><circle cx="880" cy="850" r="3.5"/><circle cx="892" cy="862" r="3.5"/><circle cx="904" cy="870" r="3.5"/><circle cx="916" cy="876" r="3.5"/><circle cx="926" cy="880" r="3.5"/></g>
+  <rect x="784" y="904" width="142" height="6" rx="2" fill="#e7e7e7"/>
+  <rect x="784" y="916" width="142" height="6" rx="2" fill="#e7e7e7"/>
+  <rect x="784" y="928" width="110" height="6" rx="2" fill="#e7e7e7"/>
+  <text x="758" y="984" class="small">read status, cutoffs, clone sizes,</text>
+  <text x="758" y="1000" class="small">clones shared between samples</text>
+  <line x1="758" y1="1014" x2="952" y2="1014" stroke="#e7e7e7"/>
+  <text x="758" y="1036" class="out">larry_qc_report.html</text>
+  <text x="758" y="1054" class="out">larry_qc_summary.tsv</text>
 
-  <text x="30" y="440" class="note">Runs with conda, Docker</text>
-  <text x="30" y="457" class="note">or Singularity, locally or</text>
-  <text x="30" y="474" class="note">on SLURM and LSF</text>
-  <text x="1260" y="648" class="note" text-anchor="end">Dashed: optional inputs</text>
+  <text x="984" y="1106" class="note" text-anchor="end">Grey in the pictures: removed by the step. Runs with conda, Docker or Singularity, locally, on SLURM or on LSF.</text>
 </svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="160" viewBox="0 0 620 160" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+  <g>
+    <rect x="0" y="0" width="160" height="160" rx="34" fill="#0e3d7e"/>
+    <g fill="#9dc8f7">
+      <rect x="26" y="46" width="7" height="68" rx="1.5"/><rect x="42" y="46" width="7" height="68" rx="1.5"/>
+      <rect x="58" y="46" width="7" height="68" rx="1.5"/>
+    </g>
+    <g fill="#ffffff">
+      <rect x="35" y="46" width="3" height="68" rx="1"/><rect x="51" y="46" width="3" height="68" rx="1"/>
+      <rect x="67" y="46" width="3" height="68" rx="1"/>
+    </g>
+    <path d="M78,80 H96 M96,80 C108,80 108,46 124,46 M96,80 H124 M96,80 C108,80 108,114 124,114" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="128" cy="46" r="12" fill="#f47230" stroke="#0e3d7e" stroke-width="3"/>
+    <circle cx="128" cy="80" r="12" fill="#84b9f3" stroke="#0e3d7e" stroke-width="3"/>
+    <circle cx="128" cy="114" r="12" fill="#00b894" stroke="#0e3d7e" stroke-width="3"/>
+  </g>
+  <text x="188" y="88" font-size="60" font-weight="700" fill="#ffffff">larry-qc-nf</text>
+  <text x="191" y="124" font-size="21" fill="#9c9c9c">LARRY barcode QC and clone calling</text>
+</svg>

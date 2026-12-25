@@ -1,4 +1,9 @@
-# larry-qc-nf
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo_dark.svg">
+    <img src="docs/logo_light.svg" alt="larry-qc-nf" width="460">
+  </picture>
+</p>
 
 A Nextflow pipeline for quality control of LARRY lentiviral barcodes in 10x single-cell RNA-seq data,
 from FASTQ files to a clone for each cell.
