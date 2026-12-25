@@ -3,6 +3,8 @@
 A Nextflow pipeline for quality control of LARRY lentiviral barcodes in 10x single-cell RNA-seq data,
 from FASTQ files to a clone for each cell.
 
+![larry-qc-nf workflow](docs/workflow.svg)
+
 It applies the method of CBUtools (Iwo Kucinski) as used in the HDBI LARRY study, and gives the same result:
 on 22 real samples, every filtered (cell, barcode) UMI count, every per-cell barcode set and every clone
 number is identical to the original analysis ([VALIDATION.md](VALIDATION.md)). What is new:
