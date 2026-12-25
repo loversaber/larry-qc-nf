@@ -91,7 +91,5 @@ pytest            # unit tests, including tests against the reference CBUtools f
 
 ## Credits
 
-- LARRY: Weinreb et al., *Science* 2020, and github.com/AllonKleinLab/LARRY.
-- CBUtools by Iwo Kucinski: the barcode extraction and the filters that this pipeline reproduces.
-- nf-larry by Batuhan Cakir (github.com/cellgeni/nf-larry): the first Nextflow pipeline for this method,
-  built on CBUtools.
+- LARRY: Weinreb et al., *Science* 2020 (github.com/AllonKleinLab/LARRY).
+- Barcode extraction and filters follow CBUtools by Iwo Kucinski (MIT licence).
