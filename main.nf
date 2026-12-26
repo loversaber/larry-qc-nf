@@ -4,12 +4,11 @@
  *   EXTRACT   per sample  FASTQ (all lanes) -> reads per (cell, barcode, UMI)
  *   FILTER    per sample  read, Hamming, UMI and dominance filters -> barcodes per cell
  *   CLONES    per group   cells with the same barcode set are one clone, across all samples of the group
- *   ANNOTATE  per group   optional: clones added to the expression matrices (h5ad)
  *   REPORT    per run     HTML report and summary table
  */
 nextflow.enable.dsl = 2
 
-include { EXTRACT; FILTER; CLONES; ANNOTATE; REPORT } from './modules/local/larryqc'
+include { EXTRACT; FILTER; CLONES; REPORT } from './modules/local/larryqc'
 
 def blank(v) { v == null || v.toString().trim() == '' }
 
@@ -24,11 +23,11 @@ def readSamplesheet(path) {
             sample : row.sample,
             group  : row.group,
             prefix : blank(row.prefix) ? row.sample : row.prefix,
+            timepoint : blank(row.timepoint) ? 'NA' : row.timepoint,
             r1     : hasFastq ? file(row.fastq_1, checkIfExists: true) : null,
             r2     : hasFastq ? file(row.fastq_2, checkIfExists: true) : null,
             counts : blank(row.counts) ? null : file(row.counts, checkIfExists: true),
             cells  : blank(row.cells) ? null : file(row.cells, checkIfExists: true),
-            gex    : blank(row.gex) ? null : file(row.gex, checkIfExists: true),
         ]
     }
     // several rows of one sample are its lanes
@@ -36,7 +35,7 @@ def readSamplesheet(path) {
     .groupTuple()
     .map { sample, rs ->
         def first = rs[0]
-        ['group', 'prefix', 'cells', 'gex', 'counts'].each { k ->
+        ['group', 'prefix', 'timepoint', 'cells', 'counts'].each { k ->
             if (rs.collect { it[k]?.toString() }.unique().size() > 1) error "Sample ${sample}: rows differ in '${k}'"
         }
         first + [r1: rs.collect { it.r1 }.findAll { it }, r2: rs.collect { it.r2 }.findAll { it }]
@@ -57,24 +56,13 @@ workflow {
 
     info = samples.map { s -> [s.sample, s] }
     perGroup = FILTER.out.cells.join(info, failOnMismatch: true)
-        .map { sample, table, s -> [s.group, sample, s.prefix, table, s.cells ?: noCells] }
+        .map { sample, table, s -> [s.group, sample, s.prefix, s.timepoint, table, s.cells ?: noCells] }
         .groupTuple()
-        .map { group, names, prefixes, tables, cells ->
-            def z = [names, prefixes, tables, cells].transpose().sort { it[0] }
-            [group, z.collect { it[0] }, z.collect { it[1] }, z.collect { it[2] }, z.collect { it[3] }]
+        .map { group, names, prefixes, times, tables, cells ->
+            def z = [names, prefixes, times, tables, cells].transpose().sort { it[0] }
+            [group, z.collect { it[0] }, z.collect { it[1] }, z.collect { it[2] }, z.collect { it[3] }, z.collect { it[4] }]
         }
     CLONES(perGroup)
-
-    if (!params.skip_annotate) {
-        gexGroups = samples.map { s -> [s.group, s] }.groupTuple()
-            .filter { group, ss -> ss.every { it.gex != null } }
-            .map { group, ss ->
-                ss = ss.sort { it.sample }
-                [group, ss.collect { it.sample }, ss.collect { it.prefix }, ss.collect { it.gex }]
-            }
-            .join(CLONES.out.cells)
-        ANNOTATE(gexGroups)
-    }
 
     REPORT(
         EXTRACT.out.stats.collect().ifEmpty([]),

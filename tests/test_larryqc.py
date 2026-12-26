@@ -114,8 +114,65 @@ def test_true_clones_are_recovered_from_reads(tmp_path):
         _, per_sample[sample], _ = run_filters(counts)
     for donor in ("donor1", "donor2"):
         names = [s for s, d in SAMPLES if d == donor]
-        keep = {s: read_cell_list(data / f"{s}_gex" / "barcodes.tsv.gz") for s in names}
+        keep = {s: read_cell_list(data / f"{s}_cells.txt") for s in names}
         called = call_clones({s: per_sample[s] for s in names}, keep=keep)
         called = called.set_index(["sample", "cbc"])["barcodes"].to_dict()
         expected = truth[truth["sample"].isin(names)].set_index(["sample", "cbc"])["barcodes"].to_dict()
         assert called == expected
+
+
+def test_samples_without_a_cell_list_keep_all_cells(tmp_path):
+    from larryqc.cli import main
+    table = tmp_path / "s1.tsv"
+    pd.DataFrame({"cbc": ["X", "Y"], "barcodes": ["AAA", "CCC"], "n_barcodes": [1, 1], "umis": [5, 6]}).to_csv(table, sep="\t", index=False)
+    placeholder = tmp_path / "cells1" / "NO_CELLS"
+    placeholder.parent.mkdir()
+    placeholder.write_text("")
+    import os
+    os.chdir(tmp_path)
+    main(["clones", "--group", "g", "--samples", "s1", "--tables", str(table), "--prefixes", "s1",
+          "--cells", "cells1/NO_CELLS"])
+    assert len(pd.read_csv(tmp_path / "g.cells.tsv", sep="\t")) == 2
+
+
+def test_report_handles_an_empty_group(tmp_path):
+    import json, os
+    from larryqc.report import write_report
+    f = tmp_path / "s.filter.json"
+    f.write_text(json.dumps({"sample": "s", "params": {"min_reads": 8, "min_umis": 3},
+        "steps": {"raw": {"barcodes": 0}, "reads": {"barcodes": 0}, "hamming": {"rejected": 0, "ties": 0},
+                  "umis": {"barcodes": 0}, "assigned": {"cells": 0, "multi_barcode_cells": 0, "barcode_sets": 0}},
+        "hist": {"reads_per_cell_barcode": [], "umis_per_cell_barcode": [], "barcodes_per_cell": []}}))
+    c = tmp_path / "g.cells.tsv"
+    c.write_text("cell_id\tgroup\tsample\tcbc\tbarcodes\tn_barcodes\tumis\tclone\n")
+    os.chdir(tmp_path)
+    write_report([], [f], [c], [], "t")
+    assert (tmp_path / "larry_qc_report.html").exists()
+
+
+def test_clone_umi_matrix_matches_the_notebook_layout(tmp_path):
+    from larryqc.clones import call_clones, clone_umi_matrix, write_outputs
+    t1 = pd.DataFrame({"cbc": ["A", "B", "C"], "barcodes": ["GG", "AA", "GG"], "n_barcodes": [1, 1, 1], "umis": [4, 7, 5]})
+    t2 = pd.DataFrame({"cbc": ["D"], "barcodes": ["AA"], "n_barcodes": [1], "umis": [9]})
+    cells = call_clones({"s1": t1, "s2": t2}, prefixes={"s1": "p1", "s2": "p2"}, timepoints={"s1": "D10", "s2": "D3"})
+    m = clone_umi_matrix(cells).to_df()
+    assert list(m.columns) == ["Clone_1", "Clone_2"]
+    assert m.loc["p1_B", "Clone_1"] == 7 and m.loc["p1_A", "Clone_2"] == 4 and m.loc["p1_A", "Clone_1"] == 0
+    assert (m.idxmax(axis=1) == cells.set_index("cell_id")["clone"]).all()
+    write_outputs(cells, "g", tmp_path)
+    by_time = pd.read_csv(tmp_path / "g.clone_matrix_by_timepoint.tsv", sep="\t", index_col=0)
+    assert list(by_time.columns) == ["D3", "D10"]
+    assert by_time.loc["Clone_1"].tolist() == [1, 1]
+    for name in ["g.clone_umi_matrix.h5ad", "g.barcodes_per_cell.pdf", "g.clone_overlap_upset.pdf"]:
+        assert (tmp_path / name).exists()
+
+
+def test_filter_writes_the_step_qc_figure(tmp_path):
+    import os
+    from larryqc.cli import main
+    rows = [("CELL1", "UMI%02d" % i, "A" * 40, 10) for i in range(5)] + [("CELL2", "UMI%02d" % i, "C" * 40, 10) for i in range(5)]
+    counts = tmp_path / "s.counts.parquet"
+    pd.DataFrame(rows, columns=["cbc", "umi", "barcode", "reads"]).to_parquet(counts, index=False)
+    os.chdir(tmp_path)
+    main(["filter", "--sample", "s", "--counts", str(counts)])
+    assert (tmp_path / "s.filter_qc.pdf").exists()

@@ -28,7 +28,8 @@ def cmd_extract(a):
 def cmd_filter(a):
     counts = pd.read_parquet(a.counts)
     pair_reads = counts.groupby(["cbc", "barcode"])["reads"].sum()
-    umis, cells, steps = run_filters(counts, a.min_reads, a.min_distance, a.min_umis, a.min_fraction)
+    umis, cells, steps, stages = run_filters(counts, a.min_reads, a.min_distance, a.min_umis, a.min_fraction,
+                                             return_stages=True)
     umis.to_csv(f"{a.sample}.umis.tsv.gz", sep="\t", index=False)
     cells.to_csv(f"{a.sample}.barcodes_per_cell.tsv", sep="\t", index=False)
     hist = {"reads_per_cell_barcode": value_counts(pair_reads),
@@ -38,6 +39,9 @@ def cmd_filter(a):
               "min_fraction": a.min_fraction}
     Path(f"{a.sample}.filter.json").write_text(json.dumps(
         {"sample": a.sample, "params": params, "steps": steps, "hist": hist}, indent=1))
+    if not a.no_plots:
+        from .plots import sample_qc_figure, save_pdf
+        save_pdf(sample_qc_figure(stages, params, a.sample), f"{a.sample}.filter_qc.pdf")
 
 
 def cmd_clones(a):
@@ -46,20 +50,20 @@ def cmd_clones(a):
     cells_files = a.cells or []
     keep = {}
     for sample, path in zip(a.samples, cells_files):
-        keep[sample] = None if path in ("", "NA", "none") else read_cell_list(path)
+        # the pipeline passes a placeholder file named NO_CELLS when a sample has no cell list
+        keep[sample] = None if path in ("", "NA", "none") or Path(path).name == "NO_CELLS" else read_cell_list(path)
     tables = {s: pd.read_csv(t, sep="\t") for s, t in zip(a.samples, a.tables)}
-    cells = call_clones(tables, prefixes=dict(zip(a.samples, a.prefixes)), keep=keep)
+    timepoints = None
+    if a.timepoints:
+        timepoints = {s: (None if t in ("", "NA") else t) for s, t in zip(a.samples, a.timepoints)}
+        if all(t is None for t in timepoints.values()):
+            timepoints = None
+    cells = call_clones(tables, prefixes=dict(zip(a.samples, a.prefixes)), keep=keep, timepoints=timepoints)
     cells.insert(1, "group", a.group)
     write_outputs(cells, a.group)
     summary = {"group": a.group, "cells": int(len(cells)), "clones": int(cells["clone"].nunique()),
-               "cells_in_gex_list": {s: (len(k) if k is not None else None) for s, k in keep.items()}}
+               "cells_in_list": {s: (len(k) if k is not None else None) for s, k in keep.items()}}
     Path(f"{a.group}.clones.json").write_text(json.dumps(summary, indent=1))
-
-
-def cmd_annotate(a):
-    from .annotate import annotate_group
-    annotate_group(a.group, a.samples, a.prefixes, a.gex, a.cells_table).write_h5ad(
-        f"{a.group}.h5ad", compression="gzip")
 
 
 def cmd_report(a):
@@ -91,6 +95,7 @@ def main(argv=None):
     f.add_argument("--min-distance", type=int, default=3)
     f.add_argument("--min-umis", type=int, default=3)
     f.add_argument("--min-fraction", type=float, default=0.1)
+    f.add_argument("--no-plots", action="store_true", help="skip the QC figure")
     f.set_defaults(func=cmd_filter)
 
     c = sub.add_parser("clones", help="clone calling across the samples of one group")
@@ -99,15 +104,8 @@ def main(argv=None):
     c.add_argument("--tables", nargs="+", required=True)
     c.add_argument("--prefixes", nargs="+", required=True)
     c.add_argument("--cells", nargs="+", help="cell lists in the order of --samples; NA for none")
+    c.add_argument("--timepoints", nargs="+", help="time point of each sample (e.g. D3), NA if unknown")
     c.set_defaults(func=cmd_clones)
-
-    n = sub.add_parser("annotate", help="add the clones of one group to its expression matrices")
-    n.add_argument("--group", required=True)
-    n.add_argument("--samples", nargs="+", required=True)
-    n.add_argument("--prefixes", nargs="+", required=True)
-    n.add_argument("--gex", nargs="+", required=True)
-    n.add_argument("--cells-table", required=True)
-    n.set_defaults(func=cmd_annotate)
 
     r = sub.add_parser("report", help="HTML report of all samples and groups")
     r.add_argument("--extract", nargs="*", default=[])

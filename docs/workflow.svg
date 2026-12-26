@@ -44,7 +44,7 @@
   <rect x="50" y="224" width="190" height="64" rx="4" fill="#ffffff" stroke="#dcdcdc"/>
   <text x="58" y="242" class="mono">sample,group,</text>
   <text x="58" y="260" class="mono">fastq_1,fastq_2,</text>
-  <text x="58" y="278" class="mono">cells,gex,prefix</text>
+  <text x="58" y="278" class="mono">timepoint,cells…</text>
   <text x="50" y="320" class="stepb">FASTQ, all lanes</text>
   <text x="50" y="340" class="note">R1 and R2 of the LARRY</text>
   <text x="50" y="357" class="note">library</text>
@@ -52,8 +52,8 @@
   <rect x="50" y="408" width="190" height="124" rx="6" fill="none" stroke="#9c9c9c" stroke-dasharray="4 3"/>
   <text x="62" y="432" class="step">cells</text>
   <text x="62" y="450" class="small">passed expression QC</text>
-  <text x="62" y="476" class="step">gex</text>
-  <text x="62" y="494" class="small">filtered matrices → h5ad</text>
+  <text x="62" y="476" class="step">timepoint</text>
+  <text x="62" y="494" class="small">D3, D10, D17 …</text>
   <text x="62" y="518" class="step">counts.parquet</text>
   <text x="140" y="518" class="small"></text>
   <path d="M256,340 L280,340" class="flow"/>
@@ -182,10 +182,10 @@
   <text x="34" y="628" class="rowlabel">2 · PER GROUP (E.G. DONOR × TISSUE), THEN THE WHOLE RUN</text>
 
   <!-- CLONES -->
-  <rect x="34" y="644" width="430" height="418" rx="10" class="card"/>
-  <path d="M34,654 a10,10 0 0 1 10,-10 h410 a10,10 0 0 1 10,10 v32 h-430 z" fill="#ccf1e8"/>
+  <rect x="34" y="644" width="560" height="418" rx="10" class="card"/>
+  <path d="M34,654 a10,10 0 0 1 10,-10 h540 a10,10 0 0 1 10,10 v32 h-560 z" fill="#ccf1e8"/>
   <text x="50" y="674" class="head" fill="#00513f">CLONES</text>
-  <text x="448" y="674" class="tag" text-anchor="end">all samples of a group</text>
+  <text x="578" y="674" class="tag" text-anchor="end">all samples of a group</text>
 
   <circle cx="58" cy="712" r="11" fill="#00936f"/><text x="58" y="717" class="num">1</text>
   <text x="78" y="717" class="step">keep cells that passed expression QC</text>
@@ -194,6 +194,7 @@
   <circle cx="58" cy="776" r="11" fill="#00936f"/><text x="58" y="781" class="num">3</text>
   <text x="78" y="781" class="step">Clone_1, Clone_2, …: one ID at all time points</text>
 
+  <g transform="translate(60,0)">
   <!-- three samples of cells -->
   <text x="88" y="818" class="small" text-anchor="middle">D3</text>
   <text x="158" y="818" class="small" text-anchor="middle">D10</text>
@@ -228,43 +229,22 @@
   </g>
   <circle cx="66" cy="972" r="7" fill="#ffffff" stroke="#c2c2c2" stroke-width="1.5"/>
   <text x="80" y="977" class="small">no barcode, or did not pass expression QC</text>
-  <line x1="50" y1="1000" x2="448" y2="1000" stroke="#e7e7e7"/>
-  <text x="50" y="1024" class="out">cells.tsv, clone_matrix.tsv,</text>
-  <text x="50" y="1042" class="out">clone_sizes.tsv</text>
-
-  <path d="M464,800 L490,800" class="flow"/>
-
-  <!-- ANNOTATE -->
-  <rect x="496" y="644" width="214" height="418" rx="10" class="card"/>
-  <path d="M496,654 a10,10 0 0 1 10,-10 h194 a10,10 0 0 1 10,10 v32 h-214 z" fill="#ccf1e8"/>
-  <text x="512" y="674" class="head" fill="#00513f">ANNOTATE</text>
-  <text x="694" y="674" class="tag" text-anchor="end">optional</text>
-  <text x="512" y="714" class="step">clone, barcodes and</text>
-  <text x="512" y="734" class="step">UMIs added to each</text>
-  <text x="512" y="754" class="step">cell of the expression</text>
-  <text x="512" y="774" class="step">data</text>
-  <g stroke="#ffffff" stroke-width="1">
-    <circle cx="540" cy="840" r="6" fill="#257de0"/><circle cx="556" cy="832" r="6" fill="#257de0"/><circle cx="552" cy="852" r="6" fill="#257de0"/>
-    <circle cx="570" cy="846" r="6" fill="#257de0"/><circle cx="534" cy="858" r="6" fill="#e7e7e7"/>
-    <circle cx="610" cy="830" r="6" fill="#e7e7e7"/><circle cx="628" cy="842" r="6" fill="#f47230"/><circle cx="614" cy="852" r="6" fill="#f47230"/>
-    <circle cx="640" cy="826" r="6" fill="#e7e7e7"/><circle cx="632" cy="862" r="6" fill="#f47230"/>
-    <circle cx="566" cy="906" r="6" fill="#00b894"/><circle cx="584" cy="896" r="6" fill="#00b894"/><circle cx="590" cy="916" r="6" fill="#00b894"/>
-    <circle cx="606" cy="904" r="6" fill="#e7e7e7"/><circle cx="572" cy="926" r="6" fill="#00b894"/><circle cx="624" cy="920" r="6" fill="#e7e7e7"/>
   </g>
-  <text x="603" y="956" class="small" text-anchor="middle">cells coloured by clone</text>
-  <line x1="512" y1="1000" x2="694" y2="1000" stroke="#e7e7e7"/>
-  <text x="512" y="1024" class="out">&lt;group&gt;.h5ad</text>
+  <line x1="50" y1="1000" x2="578" y2="1000" stroke="#e7e7e7"/>
+  <text x="50" y="1024" class="out">cells.tsv, clone_matrix.tsv, clone_sizes.tsv,</text>
+  <text x="50" y="1042" class="out">clone_umi_matrix.h5ad, barcode and overlap plots (PDF)</text>
 
-  <path d="M710,800 L736,800" class="flow"/>
+  <path d="M594,800 L644,800" class="flow"/>
 
   <!-- REPORT -->
-  <rect x="742" y="644" width="226" height="418" rx="10" class="card"/>
-  <path d="M742,654 a10,10 0 0 1 10,-10 h206 a10,10 0 0 1 10,10 v32 h-226 z" fill="#e7e7e7"/>
-  <text x="758" y="674" class="head" fill="#191919">REPORT</text>
+  <rect x="650" y="644" width="318" height="418" rx="10" class="card"/>
+  <path d="M650,654 a10,10 0 0 1 10,-10 h298 a10,10 0 0 1 10,10 v32 h-318 z" fill="#e7e7e7"/>
+  <text x="666" y="674" class="head" fill="#191919">REPORT</text>
   <text x="952" y="674" class="tag" text-anchor="end">whole run</text>
-  <text x="758" y="714" class="step">all samples and</text>
-  <text x="758" y="734" class="step">groups in one page</text>
+  <text x="666" y="714" class="step">all samples and groups</text>
+  <text x="666" y="734" class="step">in one page</text>
   <!-- mini report page -->
+  <g transform="translate(-46,0)">
   <rect x="770" y="752" width="170" height="210" rx="6" fill="#ffffff" stroke="#c2c2c2"/>
   <rect x="784" y="766" width="90" height="8" rx="2" fill="#666666"/>
   <rect x="784" y="786" width="96" height="10" fill="#257de0"/><rect x="882" y="786" width="20" height="10" fill="#f47230"/><rect x="904" y="786" width="22" height="10" fill="#f2a600"/>
@@ -278,11 +258,12 @@
   <rect x="784" y="904" width="142" height="6" rx="2" fill="#e7e7e7"/>
   <rect x="784" y="916" width="142" height="6" rx="2" fill="#e7e7e7"/>
   <rect x="784" y="928" width="110" height="6" rx="2" fill="#e7e7e7"/>
-  <text x="758" y="984" class="small">read status, cutoffs, clone sizes,</text>
-  <text x="758" y="1000" class="small">clones shared between samples</text>
-  <line x1="758" y1="1014" x2="952" y2="1014" stroke="#e7e7e7"/>
-  <text x="758" y="1036" class="out">larry_qc_report.html</text>
-  <text x="758" y="1054" class="out">larry_qc_summary.tsv</text>
+  </g>
+  <text x="666" y="984" class="small">read status, cutoffs, clone sizes,</text>
+  <text x="666" y="1000" class="small">clones shared between samples</text>
+  <line x1="666" y1="1014" x2="952" y2="1014" stroke="#e7e7e7"/>
+  <text x="666" y="1036" class="out">larry_qc_report.html</text>
+  <text x="666" y="1054" class="out">larry_qc_summary.tsv</text>
 
   <text x="984" y="1106" class="note" text-anchor="end">Grey in the pictures: removed by the step. Runs with conda, Docker or Singularity, locally, on SLURM or on LSF.</text>
 </svg>

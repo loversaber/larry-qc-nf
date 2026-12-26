@@ -116,17 +116,26 @@ def summarise(counts):
             "mean_barcodes_per_cell": float(per_cell.mean()) if len(per_cell) else 0.0}
 
 
-def run_filters(counts, min_reads=8, min_distance=3, min_umis=3, min_fraction=0.1):
-    """All filters of one sample. Returns (UMI table, cell table, step statistics)."""
+def run_filters(counts, min_reads=8, min_distance=3, min_umis=3, min_fraction=0.1, return_stages=False):
+    """All filters of one sample. Returns (UMI table, cell table, step statistics).
+
+    With return_stages, a fourth value holds the table after each step, for the QC plots.
+    """
     steps = {"raw": summarise(counts)}
     step = filter_reads(counts, min_reads)
+    after_reads = step
     steps["reads"] = summarise(step)
     step, rejected, ties = apply_hamming(step, min_distance)
     steps["hamming"] = summarise(step) | {"rejected": len(rejected), "ties": len(ties)}
-    umis = filter_umis(count_umis(step), min_umis)
+    umis_all = count_umis(step)
+    umis = filter_umis(umis_all, min_umis)
     steps["umis"] = {"cells": int(umis["cbc"].nunique()), "barcodes": int(umis["barcode"].nunique()),
                      "pairs": int(len(umis))}
     cells = assign_barcodes(umis, min_fraction)
     steps["assigned"] = {"cells": int(len(cells)), "barcode_sets": int(cells["barcodes"].nunique()),
                          "multi_barcode_cells": int((cells["n_barcodes"] > 1).sum())}
+    if return_stages:
+        stages = {"raw": counts, "reads": after_reads, "hamming": step, "umis_before": umis_all,
+                  "umis": umis, "cells": cells}
+        return umis, cells, steps, stages
     return umis, cells, steps

@@ -15,12 +15,13 @@ def read_cell_list(path):
         return {line.split("\t")[0].split(",")[0].strip().split("-")[0] for line in handle if line.strip()}
 
 
-def call_clones(cells_by_sample, prefixes=None, keep=None):
+def call_clones(cells_by_sample, prefixes=None, keep=None, timepoints=None):
     """One row per cell; cells with the same set of barcodes are one clone.
 
     cells_by_sample: sample -> table of filters.assign_barcodes.
     prefixes: sample -> prefix of the cell ID (default: the sample name).
     keep: sample -> set of cell barcodes to keep, or None to keep all cells.
+    timepoints: sample -> time point (e.g. D3), added as a column.
     Clones are numbered Clone_1, Clone_2, ... in the sorted order of their barcode sets.
     """
     parts = []
@@ -30,6 +31,8 @@ def call_clones(cells_by_sample, prefixes=None, keep=None):
         if allowed is not None:
             t = t[t["cbc"].isin(allowed)]
         t.insert(0, "sample", sample)
+        if timepoints:
+            t.insert(1, "timepoint", timepoints.get(sample))
         t.insert(0, "cell_id", (prefixes or {}).get(sample, sample) + "_" + t["cbc"])
         parts.append(t)
     cells = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(
@@ -52,8 +55,40 @@ def clone_sizes(cells):
     return sizes.rename_axis("cells_per_clone").reset_index(name="clones")
 
 
+def clone_umi_matrix(cells):
+    """Cells x clones (Clone_1, Clone_2, ...) with the UMIs of each cell, as AnnData.
+
+    This is the clone matrix of the HDBI notebooks; obs['Clone_X'] is the clone of each cell.
+    adata.to_df() gives the same table as the notebook's clones_only_matrix.
+    """
+    import anndata as ad
+    from scipy import sparse
+
+    order = sorted(cells["clone"].unique(), key=lambda c: int(c.split("_")[1]))
+    col = pd.Index(order).get_indexer(cells["clone"])
+    x = sparse.csr_matrix((cells["umis"].to_numpy(dtype="float32"), (range(len(cells)), col)),
+                          shape=(len(cells), len(order)))
+    obs = cells.set_index("cell_id").drop(columns=["clone"]).assign(Clone_X=cells["clone"].to_numpy())
+    var = (cells.drop_duplicates("clone").set_index("clone")[["barcodes", "n_barcodes"]].reindex(order))
+    return ad.AnnData(x, obs=obs.astype({c: str for c in obs.columns if obs[c].dtype == object}), var=var)
+
+
 def write_outputs(cells, group, outdir="."):
+    from .plots import barcodes_per_cell_figure, clone_overlap_figure, save_pdf
+
     out = Path(outdir)
     cells.to_csv(out / f"{group}.cells.tsv", sep="\t", index=False)
     clone_matrix(cells).to_csv(out / f"{group}.clone_matrix.tsv", sep="\t")
     clone_sizes(cells).to_csv(out / f"{group}.clone_sizes.tsv", sep="\t", index=False)
+    if cells.empty:
+        return
+    clone_umi_matrix(cells).write_h5ad(out / f"{group}.clone_umi_matrix.h5ad", compression="gzip")
+    by = "timepoint" if "timepoint" in cells and cells["timepoint"].notna().any() else "sample"
+    if by == "timepoint":
+        from .plots import time_order
+        table = pd.crosstab(cells["clone"], cells["timepoint"])
+        table = table.reindex(columns=time_order(table.columns))
+        table.loc[sorted(table.index, key=lambda c: int(c.split("_")[1]))].to_csv(
+            out / f"{group}.clone_matrix_by_timepoint.tsv", sep="\t")
+    save_pdf(barcodes_per_cell_figure(cells, group), out / f"{group}.barcodes_per_cell.pdf")
+    save_pdf(clone_overlap_figure(cells, group, by=by), out / f"{group}.clone_overlap_upset.pdf")

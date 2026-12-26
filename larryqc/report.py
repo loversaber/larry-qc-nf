@@ -67,6 +67,9 @@ def histogram_grid(filters, key, threshold_key, xlabel):
                              layout="constrained")
     for ax, f in zip(axes.flat, filters):
         values = f["hist"][key]
+        if not values:
+            ax.set(title=f["sample"], xticks=[], yticks=[])
+            continue
         if values:
             x, y = map(np.array, zip(*values))
             edges = np.unique(np.round(np.geomspace(1, max(x.max(), 2) + 1, 30)))
@@ -111,6 +114,11 @@ def clone_size_figure(groups):
     rows = math.ceil(n / cols)
     fig, axes = plt.subplots(rows, cols, figsize=(2.6 * cols, 2.2 * rows), squeeze=False, layout="constrained")
     for ax, (group, cells) in zip(axes.flat, groups.items()):
+        if cells.empty:
+            ax.set_title(group)
+            ax.text(0.5, 0.5, "no cells", ha="center", va="center", transform=ax.transAxes, color=INK2)
+            ax.set(xticks=[], yticks=[])
+            continue
         sizes = cells.groupby("clone").size().value_counts().sort_index()
         ax.scatter(sizes.index, sizes.values, s=14, color=SERIES[0], edgecolor="white", linewidth=0.5)
         ax.set(xscale="log", yscale="log", title=group)
@@ -126,6 +134,8 @@ def sharing_tables(groups):
     """For each group: clones found in each pair of samples."""
     out = {}
     for group, cells in groups.items():
+        if cells.empty:
+            continue
         present = pd.crosstab(cells["clone"], cells["sample"]) > 0
         out[group] = (present.T.astype(int) @ present.astype(int))
     return out

@@ -39,12 +39,13 @@ process FILTER {
     tuple val(sample), path("${sample}.barcodes_per_cell.tsv"), emit: cells
     path "${sample}.umis.tsv.gz",                               emit: umis
     path "${sample}.filter.json",                               emit: stats
+    path "${sample}.filter_qc.pdf",                             optional: true
 
     script:
     """
     larryqc filter --sample ${sample} --counts ${counts} \\
         --min-reads ${params.min_reads} --min-distance ${params.min_distance} \\
-        --min-umis ${params.min_umis} --min-fraction ${params.min_fraction}
+        --min-umis ${params.min_umis} --min-fraction ${params.min_fraction} ${params.skip_plots ? '--no-plots' : ''}
     """
 }
 
@@ -54,38 +55,23 @@ process CLONES {
     publishDir "${params.outdir}/clones", mode: params.publish_mode
 
     input:
-    tuple val(group), val(samples), val(prefixes), path(tables, stageAs: 'tables/*'), path(cells, stageAs: 'cells?/*')
+    tuple val(group), val(samples), val(prefixes), val(timepoints), path(tables, stageAs: 'tables/*'), path(cells, stageAs: 'cells?/*')
 
     output:
     tuple val(group), path("${group}.cells.tsv"), emit: cells
     path "${group}.clone_matrix.tsv"
     path "${group}.clone_sizes.tsv"
     path "${group}.clones.json"
+    path "${group}.clone_umi_matrix.h5ad",          optional: true
+    path "${group}.clone_matrix_by_timepoint.tsv",  optional: true
+    path "${group}.*.pdf",                          optional: true
 
     script:
-    // the cell list of a sample is a placeholder file when the samplesheet has none
-    def lists = asList(cells).collect { it.name == 'NO_CELLS' ? 'NA' : it.toString() }.join(' ')
+    // a sample without a cell list has the placeholder file NO_CELLS, which larryqc ignores
+    def lists = asList(cells).join(' ')
     """
     larryqc clones --group ${group} --samples ${samples.join(' ')} --tables ${asList(tables).join(' ')} \\
-        --prefixes ${prefixes.join(' ')} --cells ${lists}
-    """
-}
-
-process ANNOTATE {
-    tag "$group"
-    label 'process_annotate'
-    publishDir "${params.outdir}/annotated", mode: params.publish_mode
-
-    input:
-    tuple val(group), val(samples), val(prefixes), path(gex, stageAs: 'gex?/*'), path(cells)
-
-    output:
-    path "${group}.h5ad"
-
-    script:
-    """
-    larryqc annotate --group ${group} --samples ${samples.join(' ')} --prefixes ${prefixes.join(' ')} \\
-        --gex ${asList(gex).join(' ')} --cells-table ${cells}
+        --prefixes ${prefixes.join(' ')} --timepoints ${timepoints.join(' ')} --cells ${lists}
     """
 }
 
