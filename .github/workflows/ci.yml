@@ -21,7 +21,9 @@ jobs:
       - uses: nf-core/setup-nextflow@v2
         with: { version: '25.04.8' }
       - name: Build the container
-        run: docker build -t ghcr.io/loversaber/larry-qc-nf:0.3.0 .
+        run: |
+          version=$(sed -n "s/^ *version *= *'\(.*\)'/\1/p" nextflow.config)
+          docker build -t ghcr.io/loversaber/larry-qc-nf:$version .
       - name: Pipeline on simulated reads
         shell: bash -el {0}
         run: |
@@ -35,6 +37,8 @@ jobs:
     permissions: { contents: read, packages: write }
     steps:
       - uses: actions/checkout@v4
+      - name: The tag must be the version in nextflow.config
+        run: grep -q "version *= *'${GITHUB_REF_NAME#v}'" nextflow.config
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
       - run: |
