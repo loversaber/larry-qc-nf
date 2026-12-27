@@ -58,7 +58,7 @@ def clone_sizes(cells):
 def clone_umi_matrix(cells):
     """Cells x clones (Clone_1, Clone_2, ...) with the UMIs of each cell, as AnnData.
 
-    This is the clone matrix of the HDBI notebooks; obs['Clone_X'] is the clone of each cell.
+    This is the clone matrix of the original analysis; obs['Clone_X'] is the clone of each cell.
     adata.to_df() gives the same table as the notebook's clones_only_matrix.
     """
     import anndata as ad
