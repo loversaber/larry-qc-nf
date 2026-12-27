@@ -1,0 +1,5 @@
+sample,group,timepoint,fastq_1,fastq_2,cells,prefix
+d3,HDBI58_CB,D3,fastq/SRR30623194_3.fastq.gz,fastq/SRR30623194_4.fastq.gz,cells/d3.txt,HDBI58_SITTG7
+d10,HDBI58_CB,D10,fastq/SRR30623193_1.fastq.gz,fastq/SRR30623193_2.fastq.gz,cells/d10.txt,HDBI58_SITTB5
+d17_gfp_high,HDBI58_CB,D17,fastq/SRR30623192_1.fastq.gz,fastq/SRR30623192_2.fastq.gz,cells/d17_gfp_high.txt,HDBI58_SITTC9
+d17_gfp_mid,HDBI58_CB,D17,fastq/SRR30623191_1.fastq.gz,fastq/SRR30623191_2.fastq.gz,cells/d17_gfp_mid.txt,HDBI58_SITTB9

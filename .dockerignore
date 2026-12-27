@@ -4,3 +4,7 @@ results*
 tests/data
 archive
 .nextflow*
+docs
+example_hdbi58
+validation
+VALIDATION.md

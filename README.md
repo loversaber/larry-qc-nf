@@ -41,6 +41,8 @@ nextflow run . -profile slurm,mamba --input samplesheet.csv --outdir results \
 Nextflow 24.04 or later is needed. With `-profile docker` or `singularity`, the container
 `ghcr.io/loversaber/larry-qc-nf:<version>` is used; CI builds it and publishes it for each release tag.
 
+A real example with public data and its results is in [example_hdbi58](example_hdbi58/).
+
 ## Samplesheet
 
 One row per lane; rows with the same `sample` are combined.
