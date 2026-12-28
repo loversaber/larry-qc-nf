@@ -17,14 +17,22 @@ identical to the original analysis. In addition:
 - samples of one donor are called together, so a clone has the same ID at every time point;
 - every cutoff is a parameter, and the report shows what each one removed.
 
-## Quick start
+## Install
 
-Needs Nextflow 24.04 or later, and Docker, Singularity or micromamba.
+Install [Nextflow](https://www.nextflow.io/docs/latest/install.html) (24.04 or later) and one of Docker, Singularity or
+micromamba, then get the pipeline. Nextflow downloads the other tools in the first run.
+
+```bash
+git clone https://github.com/loversaber/larry-qc-nf.git
+cd larry-qc-nf
+```
+
+## Quick start
 
 ```bash
 # test on simulated reads with known clones (needs Python with pandas and dnaio)
 python tests/simulate_reads.py tests/data
-nextflow run . -profile test,docker
+nextflow run . -profile test,docker        # or test,singularity or test,mamba
 
 # your data on a SLURM cluster
 nextflow run . -profile slurm,singularity --input samplesheet.csv --outdir results \
@@ -49,4 +57,7 @@ d10,donor1,D10,d10_R1.fastq.gz,d10_R2.fastq.gz,d10_cells.txt
 
 ## Credits
 
-LARRY: Weinreb et al., *Science* 2020. Barcode extraction and filters follow CBUtools by Iwo Kucinski.
+- LARRY barcodes, and the idea of the read, Hamming and UMI filters: Weinreb et al., *Science* 2020
+  ([code](https://github.com/AllonKleinLab/LARRY)).
+- Extraction with cutadapt, the filters as implemented here and the 0.1 filter within each cell:
+  [CBUtools](https://github.com/Iwo-K/cbutools) by Iwo Kucinski.
