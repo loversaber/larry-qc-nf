@@ -27,6 +27,19 @@ git clone https://github.com/loversaber/larry-qc-nf.git
 cd larry-qc-nf
 ```
 
+## Software
+
+`-profile` tells Nextflow where to get the tools. Nothing has to be downloaded by hand.
+
+| Option | Use it when |
+|---|---|
+| `-profile docker` | you have Docker, e.g. on your own computer |
+| `-profile singularity` | you are on a cluster, where Docker is often not allowed |
+| `-profile mamba` | you have micromamba and no containers |
+
+Docker and Singularity use the same ready-made image, `ghcr.io/loversaber/larry-qc-nf`. On a SLURM cluster, add
+`slurm`, e.g. `-profile slurm,singularity`.
+
 ## Quick start
 
 ```bash
