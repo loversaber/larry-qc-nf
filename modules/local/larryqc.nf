@@ -52,13 +52,16 @@ process FILTER {
 process CLONES {
     tag "$group"
     label 'process_small'
-    publishDir "${params.outdir}/clones", mode: params.publish_mode
+    // the clone_obs.tsv of all groups are joined into one file in main.nf
+    publishDir "${params.outdir}/clones", mode: params.publish_mode,
+        saveAs: { name -> name.endsWith('.clone_obs.tsv') ? null : name }
 
     input:
-    tuple val(group), val(samples), val(prefixes), val(timepoints), path(tables, stageAs: 'tables/*'), path(cells, stageAs: 'cells?/*')
+    tuple val(group), val(clone_prefix), val(samples), val(prefixes), val(timepoints), path(tables, stageAs: 'tables/*'), path(cells, stageAs: 'cells?/*')
 
     output:
     tuple val(group), path("${group}.cells.tsv"), emit: cells
+    path "${group}.clone_obs.tsv", emit: obs
     path "${group}.clone_matrix.tsv"
     path "${group}.clone_sizes.tsv"
     path "${group}.clones.json"
@@ -70,7 +73,7 @@ process CLONES {
     // a sample without a cell list has the placeholder file NO_CELLS, which larryqc ignores
     def lists = asList(cells).join(' ')
     """
-    larryqc clones --group ${group} --samples ${samples.join(' ')} --tables ${asList(tables).join(' ')} \\
+    larryqc clones --group ${group} --clone-prefix ${clone_prefix} --samples ${samples.join(' ')} --tables ${asList(tables).join(' ')} \\
         --prefixes ${prefixes.join(' ')} --timepoints ${timepoints.join(' ')} --cells ${lists}
     """
 }

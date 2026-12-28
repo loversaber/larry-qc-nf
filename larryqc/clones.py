@@ -15,6 +15,11 @@ def read_cell_list(path):
         return {line.split("\t")[0].split(",")[0].strip().split("-")[0] for line in handle if line.strip()}
 
 
+def with_prefix(prefix, names):
+    """<prefix>_<name>; a prefix that already ends with '_' does not get a second one."""
+    return prefix + ("" if prefix.endswith("_") else "_") + names
+
+
 def call_clones(cells_by_sample, prefixes=None, keep=None, timepoints=None):
     """One row per cell; cells with the same set of barcodes are one clone.
 
@@ -33,7 +38,7 @@ def call_clones(cells_by_sample, prefixes=None, keep=None, timepoints=None):
         t.insert(0, "sample", sample)
         if timepoints:
             t.insert(1, "timepoint", timepoints.get(sample))
-        t.insert(0, "cell_id", (prefixes or {}).get(sample, sample) + "_" + t["cbc"])
+        t.insert(0, "cell_id", with_prefix((prefixes or {}).get(sample, sample), t["cbc"]))
         parts.append(t)
     cells = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(
         columns=["cell_id", "sample", "cbc", "barcodes", "n_barcodes", "umis"])
@@ -53,6 +58,31 @@ def clone_sizes(cells):
     """Number of clones of each size (cells per clone)."""
     sizes = cells.groupby("clone").size().value_counts().sort_index()
     return sizes.rename_axis("cells_per_clone").reset_index(name="clones")
+
+
+def clone_obs(cells, clone_prefix, prefixes=None, keep=None):
+    """One row per cell, to join to adata.obs; cells of the cell lists without a clone are included.
+
+    Clones are named <clone_prefix>_Clone_1, ... so that names of different groups do not clash.
+    """
+    per_clone = cells.groupby("clone")
+    obs = pd.DataFrame({
+        "cell_id": cells["cell_id"],
+        "larry_clone": with_prefix(clone_prefix, cells["clone"]),
+        "larry_n_barcodes": cells["n_barcodes"],
+        "larry_umis": cells["umis"],
+        "larry_clone_size": per_clone["cell_id"].transform("size"),
+    })
+    timed = "timepoint" in cells and cells["timepoint"].notna().all()
+    obs["larry_n_timepoints"] = per_clone["timepoint"].transform("nunique") if timed else pd.NA
+    listed = [with_prefix((prefixes or {}).get(s, s), c) for s, k in (keep or {}).items() for c in sorted(k or ())]
+    rest = pd.DataFrame({"cell_id": pd.Index(listed, dtype=object).difference(obs["cell_id"], sort=False)})
+    for col in ["larry_n_barcodes", "larry_umis", "larry_clone_size", "larry_n_timepoints"]:
+        rest[col] = pd.NA if col == "larry_n_timepoints" and not timed else 0
+    obs = pd.concat([obs.astype(object), rest.astype(object)], ignore_index=True).sort_values("cell_id")
+    if obs["cell_id"].duplicated().any():
+        raise ValueError("Two samples give the same cell name: use a different prefix for each sample")
+    return obs
 
 
 def clone_umi_matrix(cells):

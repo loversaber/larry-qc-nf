@@ -176,3 +176,26 @@ def test_filter_writes_the_step_qc_figure(tmp_path):
     os.chdir(tmp_path)
     main(["filter", "--sample", "s", "--counts", str(counts)])
     assert (tmp_path / "s.filter_qc.pdf").exists()
+
+
+def test_clone_obs_has_every_listed_cell_and_the_chosen_names(tmp_path):
+    from larryqc.clones import clone_obs
+    t1 = pd.DataFrame({"cbc": ["A", "B"], "barcodes": ["x", "y"], "n_barcodes": [1, 1], "umis": [5, 6]})
+    t2 = pd.DataFrame({"cbc": ["A"], "barcodes": ["x"], "n_barcodes": [1], "umis": [7]})
+    prefixes, keep = {"s1": "P1", "s2": "P2_"}, {"s1": {"A", "B", "C"}, "s2": {"A"}}
+    cells = call_clones({"s1": t1, "s2": t2}, prefixes=prefixes, keep=keep, timepoints={"s1": "D3", "s2": "D10"})
+    clone_obs(cells, "donor+CB", prefixes, keep).to_csv(tmp_path / "obs.tsv", sep="\t", index=False)
+    obs = pd.read_csv(tmp_path / "obs.tsv", sep="\t", index_col="cell_id")
+    assert obs.index.tolist() == ["P1_A", "P1_B", "P1_C", "P2_A"]
+    assert obs["larry_clone"].fillna("").tolist() == ["donor+CB_Clone_1", "donor+CB_Clone_2", "", "donor+CB_Clone_1"]
+    assert obs["larry_clone_size"].tolist() == [2, 1, 0, 2]
+    assert obs["larry_n_timepoints"].tolist() == [2, 1, 0, 2]
+    assert obs["larry_n_barcodes"].tolist() == [1, 1, 0, 1]
+
+
+def test_clone_obs_refuses_repeated_cell_names():
+    from larryqc.clones import clone_obs
+    t = pd.DataFrame({"cbc": ["A"], "barcodes": ["x"], "n_barcodes": [1], "umis": [5]})
+    prefixes = {"s1": "P", "s2": "P"}
+    with pytest.raises(ValueError, match="same cell name"):
+        clone_obs(call_clones({"s1": t, "s2": t}, prefixes=prefixes), "g", prefixes)

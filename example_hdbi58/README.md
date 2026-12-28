@@ -27,4 +27,6 @@ bash run_hdbi58.sh -profile slurm --cluster_account MY-ACCOUNT --cluster_queue i
 2. `nextflow run ..` runs the pipeline on `samplesheet.csv`. All options are passed on to Nextflow, for example `-resume`.
 3. The clone of every cell is compared with `expected/`, which has the main results.
 
-The main outputs are `results/report/larry_qc_report.html` and `results/clones/HDBI58_CB.cells.tsv`.
+The run creates the folder `results/`, which is not in the repository. Its main outputs are
+`results/report/larry_qc_report.html` and `results/clones/clone_obs.tsv` (the clone of each cell, to merge into
+`adata.obs`). `expected/` has copies of both.

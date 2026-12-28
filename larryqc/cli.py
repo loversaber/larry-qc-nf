@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import __version__
-from .clones import call_clones, read_cell_list, write_outputs
+from .clones import call_clones, clone_obs, read_cell_list, write_outputs
 from .extract import LEFT_FLANK, PATTERN, RIGHT_FLANK, extract_sample
 from .filters import run_filters
 
@@ -58,7 +58,9 @@ def cmd_clones(a):
         timepoints = {s: (None if t in ("", "NA") else t) for s, t in zip(a.samples, a.timepoints)}
         if all(t is None for t in timepoints.values()):
             timepoints = None
-    cells = call_clones(tables, prefixes=dict(zip(a.samples, a.prefixes)), keep=keep, timepoints=timepoints)
+    prefixes = dict(zip(a.samples, a.prefixes))
+    cells = call_clones(tables, prefixes=prefixes, keep=keep, timepoints=timepoints)
+    clone_obs(cells, a.clone_prefix or a.group, prefixes, keep).to_csv(f"{a.group}.clone_obs.tsv", sep="\t", index=False)
     cells.insert(1, "group", a.group)
     write_outputs(cells, a.group)
     summary = {"group": a.group, "cells": int(len(cells)), "clones": int(cells["clone"].nunique()),
@@ -103,6 +105,7 @@ def main(argv=None):
     c.add_argument("--samples", nargs="+", required=True)
     c.add_argument("--tables", nargs="+", required=True)
     c.add_argument("--prefixes", nargs="+", required=True)
+    c.add_argument("--clone-prefix", help="prefix of the clone names in clone_obs.tsv (default: the group)")
     c.add_argument("--cells", nargs="+", help="cell lists in the order of --samples; NA for none")
     c.add_argument("--timepoints", nargs="+", help="time point of each sample (e.g. D3), NA if unknown")
     c.set_defaults(func=cmd_clones)

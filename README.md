@@ -61,7 +61,9 @@ d10,donor1,D10,d10_R1.fastq.gz,d10_R2.fastq.gz,d10_cells.txt
 ```
 
 `cells` (optional) lists the cells that passed expression QC. The main outputs are `report/larry_qc_report.html` and
-`clones/<group>.cells.tsv`, with the clone of each cell. All columns, parameters and outputs are in
+`clones/clone_obs.tsv`, with the clone of each cell, ready to
+[merge into `adata.obs`](docs/usage.md#merge-the-clones-into-adataobs). The columns `prefix` and `clone_prefix` set the names
+of cells and clones. All columns, parameters and outputs are in
 [docs/usage.md](docs/usage.md).
 
 ## Example
